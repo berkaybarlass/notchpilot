@@ -1197,11 +1197,13 @@ final class Uygulama: NSObject, NSApplicationDelegate {
         guard let ekran = panel.screen else { return }
         let fare = NSEvent.mouseLocation
         let f = ekran.frame
-        guard fare.x >= f.minX, fare.x <= f.maxX else { return }
+        // Fare çentikli ekranda mı? İkinci ekran bunun üstünde ya da yanında dursa da onun noktaları sayılmaz.
+        // En üst piksel (y == maxY) çentiğe dahil.
+        let ekranda = fare.x >= f.minX && fare.x <= f.maxX && fare.y >= f.minY && fare.y <= f.maxY
 
-        // Kapalı: yalnız çentiğin kendisi (iki yanda birkaç piksel pay); ekranın en üst pikseli de dahil.
+        // Kapalı: çentik ve iki yanındaki kanatlar.
         let yariGenislik = centik.width / 2 + KapaliCentik.kanat
-        let centikte = abs(fare.x - f.midX) <= yariGenislik && fare.y >= f.maxY - centik.height - 3
+        let centikte = ekranda && abs(fare.x - f.midX) <= yariGenislik && fare.y >= f.maxY - centik.height - 3
 
         let kipirdadi = fare != sonFare
         if kipirdadi {
@@ -1212,7 +1214,7 @@ final class Uygulama: NSObject, NSApplicationDelegate {
         let boy = depo.icerikYukseklik > 0 ? depo.icerikYukseklik : centik.height + 200
         if !depo.acik {
             if depo.uyari != nil { // izin kartı açık: yalnız kartın üstündeyken tıklama alır, altındaki pencereler etkilenmez
-                let kartta = abs(fare.x - f.midX) <= uyariGenislik / 2 && fare.y >= f.maxY - boy
+                let kartta = ekranda && abs(fare.x - f.midX) <= uyariGenislik / 2 && fare.y >= f.maxY - boy
                 if panel.ignoresMouseEvents == kartta { panel.ignoresMouseEvents = !kartta }
                 return
             }
@@ -1221,7 +1223,7 @@ final class Uygulama: NSObject, NSApplicationDelegate {
             return
         }
         if depo.yaziliyor { return } // Esc ya da dışarı tıklama kapatır
-        let panelde = abs(fare.x - f.midX) <= acikGenislik / 2 + 8 && fare.y >= f.maxY - boy - 8
+        let panelde = ekranda && abs(fare.x - f.midX) <= acikGenislik / 2 + 8 && fare.y >= f.maxY - boy - 8
         if panelde || centikte {
             disariCikti = nil
             // İzin kartı okunurken fare kıpırdamasa da açık kalır.
