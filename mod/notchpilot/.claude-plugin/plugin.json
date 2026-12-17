@@ -1,0 +1,6 @@
+{
+  "name": "notchpilot",
+  "version": "1.0.0",
+  "description": "Claude'un, alt ajanların ve izin isteklerinin durumunu NotchPilot uygulaması için dosyaya yazar; çentikten yazılan promptu ve izin cevabını oturuma iletir",
+  "types": "./types/index.d.ts"
+}

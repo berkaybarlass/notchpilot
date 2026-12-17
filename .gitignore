@@ -1,0 +1,4 @@
+build/
+.DS_Store
+# Claude Code'un ürettiği tür dosyaları
+mod/notchpilot/.claude-plugin/types/
